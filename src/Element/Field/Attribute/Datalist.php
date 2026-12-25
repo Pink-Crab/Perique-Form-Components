@@ -61,7 +61,7 @@ trait Datalist {
 		// Replace placeholders.
 		return \str_replace(
 			array( '{name}', '{id}', '{hash}' ),
-			array( $this->get_name(), $this->get_attribute('id'), md5( \json_encode( $this ) ?: get_class() ) ), //phpcs:ignore
+			array( $this->get_name(), (string) $this->get_attribute('id'), md5( \json_encode( $this ) ?: get_class() ) ), //phpcs:ignore
 			$template
 		);
 	}

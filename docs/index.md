@@ -119,7 +119,7 @@ $this->component( Make::text( 'username', fn( $f ) => $f
 
 ## Architecture
 
-- [Make Utility](make.md) - Factory helper for one-line field creation
-- [Style System](style.md) - Customising CSS classes
-- [Sanitization](sanitize.md) - Built-in sanitizers
-- [Components](components.md) - How elements become renderable components
+- [Make Utility](../src/Util/Make.php) - Factory helper for one-line field creation
+- [Style System](../src/Style/Style.php) - Customising CSS classes
+- [Sanitization](../src/Util/Sanitize.php) - Built-in sanitizers
+- [Components](../src/Component/Component_Factory.php) - How elements become renderable components
