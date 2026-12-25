@@ -62,8 +62,9 @@ class Week extends Abstract_Input {
 				return '';
 			}
 
-			$date = ( new DateTimeImmutable() )->setISODate( (int) $year, (int) $week );
-			return $date ? $date->format( Esc::attribute( $this->sanitizer_format ) ) : '';
+			return ( new DateTimeImmutable() )
+				->setISODate( (int) $year, (int) $week )
+				->format( Esc::attribute( $this->sanitizer_format ) );
 		};
 	}
 

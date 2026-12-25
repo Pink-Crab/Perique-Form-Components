@@ -161,7 +161,7 @@ abstract class Field implements Element {
 	 * @return static
 	 */
 	public static function make( string $name ): static {
-		return new static( $name ); // @phpstan-ignore new.static
+		return new static( $name ); // @phpstan-ignore new.static, new.staticInAbstractClassStaticMethod
 	}
 
 	/**
