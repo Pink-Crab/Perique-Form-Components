@@ -33,7 +33,7 @@ class Radio extends Abstract_Input {
 	use Disabled, Checked;
 
 	/** @inheritDoc */
-	protected $type = 'radio';
+	protected $input_type = 'radio';
 
 	/** @inheritDoc */
 	protected $sanitizer = null;
@@ -41,7 +41,7 @@ class Radio extends Abstract_Input {
 	/**
 	 * Sets the checked values of the radio.
 	 *
-	 * @param string $value
+	 * @param string|float|int|\Stringable $value
 	 * @return self
 	 */
 	public function value( $value ): self {

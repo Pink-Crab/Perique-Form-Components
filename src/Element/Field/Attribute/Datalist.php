@@ -61,7 +61,7 @@ trait Datalist {
 		// Replace placeholders.
 		return \str_replace(
 			array( '{name}', '{id}', '{hash}' ),
-			array( $this->get_name(), $this->get_attribute('id'), md5( \json_encode( $this ) ?: get_class() ) ), //phpcs:ignore
+			array( $this->get_name(), (string) $this->get_attribute('id'), md5( \json_encode( $this ) ?: get_class() ) ), //phpcs:ignore
 			$template
 		);
 	}
@@ -82,14 +82,15 @@ trait Datalist {
 	/**
 	 * Add an array of options to the datalist.
 	 *
-	 * @param array<string, string|null> $options
+	 * @param array<int|string, string|null> $options
 	 * @return self
 	 */
 	public function datalist_items( array $options ): self {
 
 		// If the options are a list, convert to key value.
 		if ( Arrays::is_list( $options ) ) {
-			$options = \array_flip( $options );
+			/** @var array<string, null> $options */
+			$options = \array_flip( array_filter( $options, 'is_string' ) );
 		}
 
 		foreach ( $options as $value => $label ) {
@@ -106,7 +107,8 @@ trait Datalist {
 	 * @param string|null $label An option label to be used
 	 * @return static
 	 */
-	public function datalist_item( string $value, ?string $label = null ) {
+	public function datalist_item( string|int|float $value, ?string $label = null ) {
+		$value = (string) $value;
 		// If no datalist key has been set, set it.
 		if ( ! $this->datalist_key ) {
 			$this->datalist_key( $this->get_datalist_key() );
@@ -133,7 +135,4 @@ trait Datalist {
 	public function get_datalist_items(): array {
 		return $this->datalist_items;
 	}
-
-
-
 }

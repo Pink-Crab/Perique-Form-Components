@@ -25,7 +25,6 @@ declare( strict_types=1 );
 
 namespace PinkCrab\Form_Components\Element\Field_Traits;
 
-use PinkCrab\Form_Components\Utils;
 use PinkCrab\Form_Components\Util\Esc;
 use PinkCrab\Form_Components\Element\Element;
 
@@ -121,41 +120,46 @@ trait Wrapper_Attributes {
 	/**
 	 * Adds a class to the class attribute.
 	 *
-	 * @param string $class
+	 * @param string $class_name
 	 * @return static
 	 */
-	public function add_wrapper_class( string $class ): self {
-		$classes = $this->get_wrapper_attribute( 'class' );
+	public function add_wrapper_class( string $class_name ): self {
+		$classes = $this->wrapper_attributes['class'] ?? null;
 		if ( ! $classes ) {
-			return $this->wrapper_attribute( 'class', Esc::attribute( $class ) );
+			$this->wrapper_attributes['class'] = Esc::attribute( $class_name );
+			return $this;
 		}
 
-		$classes = explode( ' ', Esc::attribute( $classes ) );
-		if ( ! in_array( $class, $classes, true ) ) {
-			$classes[] = Esc::attribute( $class );
+		$classes      = explode( ' ', (string) $classes );
+		$escaped_name = Esc::attribute( $class_name );
+		if ( ! in_array( $escaped_name, $classes, true ) ) {
+			$classes[] = $escaped_name;
 		}
 
-		return $this->wrapper_attribute( 'class', implode( ' ', array_map( array( Esc::class, 'attribute' ), $classes ) ) );
+		$this->wrapper_attributes['class'] = implode( ' ', $classes );
+		return $this;
 	}
 
 	/**
 	 * Remove a class from the class attribute.
 	 *
-	 * @param string $class
+	 * @param string $class_name
 	 * @return static
 	 */
-	public function remove_wrapper_class( string $class ): self {
-		$classes = $this->get_wrapper_attribute( 'class' );
+	public function remove_wrapper_class( string $class_name ): self {
+		$classes = $this->wrapper_attributes['class'] ?? null;
 		if ( ! $classes ) {
 			return $this;
 		}
 
-		$classes = explode( ' ', Esc::attribute( $classes ) );
-		if ( in_array( $class, $classes, true ) ) {
-			$classes = array_diff( $classes, array( $class ) );
+		$classes      = explode( ' ', (string) $classes );
+		$escaped_name = Esc::attribute( $class_name );
+		if ( in_array( $escaped_name, $classes, true ) ) {
+			$classes = array_diff( $classes, array( $escaped_name ) );
 		}
 
-		return $this->wrapper_attribute( 'class', implode( ' ', array_map( array( Esc::class, 'attribute' ), $classes ) ) );
+		$this->wrapper_attributes['class'] = implode( ' ', $classes );
+		return $this;
 	}
 
 
@@ -180,5 +184,4 @@ trait Wrapper_Attributes {
 	public function wrapper_data( string $key, $value ): self {
 		return $this->wrapper_attribute( 'data-' . Esc::attribute( $key ), Esc::attribute( $value ) );
 	}
-
 }

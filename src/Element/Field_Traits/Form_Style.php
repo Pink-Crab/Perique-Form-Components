@@ -35,6 +35,13 @@ trait Form_Style {
 	protected $form_style;
 
 	/**
+	 * Whether the style was explicitly set (not just defaulted).
+	 *
+	 * @var bool
+	 */
+	protected bool $explicit_style = false;
+
+	/**
 	 * Sets the style for the form.
 	 *
 	 * @param Style $style
@@ -46,11 +53,36 @@ trait Form_Style {
 	}
 
 	/**
+	 * Sets the style fluently and marks it as explicit.
+	 *
+	 * @param Style $style
+	 * @return static
+	 */
+	public function style( Style $style ): self {
+		$this->form_style     = $style;
+		$this->explicit_style = true;
+		return $this;
+	}
+
+	/**
+	 * Check if a style was explicitly set.
+	 *
+	 * @return bool
+	 */
+	public function has_explicit_style(): bool {
+		return $this->explicit_style;
+	}
+
+	/**
 	 * Returns the fields style.
 	 *
-	 * @return Style|null
+	 * @return Style
+	 * @throws \RuntimeException If style has not been set.
 	 */
-	public function get_style(): ?Style {
+	public function get_style(): Style {
+		if ( $this->form_style === null ) {
+			throw new \RuntimeException( 'Style has not been set.' );
+		}
 		return $this->form_style;
 	}
 }

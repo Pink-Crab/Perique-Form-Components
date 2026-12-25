@@ -34,11 +34,26 @@ trait Shared_Field_Cases {
 		$this->assertEquals( 'test', $field->get_name() );
 	}
 
-	/** @testdox [Shared::Field] The name a field is created with should have its name santized as a string */
-	public function test_name_sanitized(): void {
+	/** @testdox [Shared::Field] (issue #23) Field name is stored verbatim — escaping happens at the template output boundary, not in the constructor. */
+	public function test_name_stored_verbatim(): void {
 		$class = $this->get_class_under_test();
 		$field = new $class( '<p>test</p>' );
-		$this->assertEquals( 'test', $field->get_name() );
+		// Was previously slugified to 'test'; now preserved so templates can escape on output.
+		$this->assertEquals( '<p>test</p>', $field->get_name() );
+	}
+
+	/** @testdox [Shared::Field] (issue #23) Field names with PHP-style brackets (nested array submission) are preserved verbatim — the old sanitize_title() call mangled them. */
+	public function test_name_preserves_brackets(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'wm_loc_coordinates[0][latlong]' );
+		$this->assertEquals( 'wm_loc_coordinates[0][latlong]', $field->get_name() );
+	}
+
+	/** @testdox [Shared::Field] (issue #23) Field name case is preserved — HTML form names are case-sensitive. */
+	public function test_name_preserves_case(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'CamelCaseName' );
+		$this->assertEquals( 'CamelCaseName', $field->get_name() );
 	}
 
 	/** @testdox [Shared::Field] It should be possible to get the type of the field ass soon as the field is created. */
@@ -429,6 +444,60 @@ trait Shared_Field_Cases {
 		$this->assertEquals( 1, substr_count( $field->get_wrapper_attribute( 'class' ), 'test' ) );
 	}
 
+	/**
+	 * @testdox [Shared::WrapperAttributes] Adding multiple wrapper classes should not cause double or triple escaping of class values.
+	 * @see https://github.com/Pink-Crab/Perique-Form-Components/issues/16
+	 */
+	public function test_add_wrapper_class_no_double_escaping(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+
+		$field->add_wrapper_class( 'custom-one' );
+		$field->add_wrapper_class( 'custom-two' );
+		$field->add_wrapper_class( 'custom-three' );
+
+		$result = $field->get_wrapper_attribute( 'class' );
+		$this->assertEquals( 1, substr_count( $result, 'custom-one' ), 'custom-one should appear exactly once' );
+		$this->assertEquals( 1, substr_count( $result, 'custom-two' ), 'custom-two should appear exactly once' );
+		$this->assertEquals( 1, substr_count( $result, 'custom-three' ), 'custom-three should appear exactly once' );
+		$this->assertStringContainsString( 'custom-one custom-two custom-three', $result, 'Added classes should appear in order without escaping artifacts' );
+	}
+
+	/**
+	 * @testdox [Shared::WrapperAttributes] Adding duplicate wrapper classes should result in a clean class string without escaped duplicates.
+	 * @see https://github.com/Pink-Crab/Perique-Form-Components/issues/16
+	 */
+	public function test_add_wrapper_class_duplicates_no_escaping_artifacts(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+
+		// The default style already adds pc-form__element, adding it again should not duplicate.
+		$field->add_wrapper_class( 'pc-form__element' );
+		$field->add_wrapper_class( 'pc-form__element' );
+
+		$result = $field->get_wrapper_attribute( 'class' );
+		$this->assertEquals( 1, substr_count( $result, 'pc-form__element ' ), 'pc-form__element should appear only once as a distinct class (not duplicated by escaping)' );
+	}
+
+	/**
+	 * @testdox [Shared::WrapperAttributes] Removing a wrapper class should produce a clean class string without escaping artifacts.
+	 * @see https://github.com/Pink-Crab/Perique-Form-Components/issues/16
+	 */
+	public function test_remove_wrapper_class_no_double_escaping(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+
+		$field->add_wrapper_class( 'custom-one' );
+		$field->add_wrapper_class( 'custom-two' );
+		$field->add_wrapper_class( 'custom-three' );
+		$field->remove_wrapper_class( 'custom-two' );
+
+		$result = $field->get_wrapper_attribute( 'class' );
+		$this->assertEquals( 1, substr_count( $result, 'custom-one' ), 'custom-one should remain' );
+		$this->assertEquals( 0, substr_count( $result, 'custom-two' ), 'custom-two should be removed' );
+		$this->assertEquals( 1, substr_count( $result, 'custom-three' ), 'custom-three should remain' );
+	}
+
 	/** @testdox [Shared::WrapperAttributes] It should be possible remove a class by its values from wrapper attributes. */
 	public function test_remove_wrapper_class_by_name(): void {
 		$class = $this->get_class_under_test();
@@ -476,6 +545,40 @@ trait Shared_Field_Cases {
 
 		$field->wrapper_data( 'test', 'value' );
 		$this->assertEquals( 'value', $field->get_wrapper_attribute( 'data-test' ) );
+	}
+
+	####################################################################
+	######                   Wrapper Visibility                   ######
+	####################################################################
+
+	/** @testdox [Shared::Wrapper] It should be possible to check if a field has a wrapper enabled by default. */
+	public function test_has_wrapper_default(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+		$this->assertIsBool( $field->has_wrapper() );
+	}
+
+	/** @testdox [Shared::Wrapper] It should be possible to enable the wrapper on a field. */
+	public function test_show_wrapper_enable(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+		$field->show_wrapper( true );
+		$this->assertTrue( $field->has_wrapper() );
+	}
+
+	/** @testdox [Shared::Wrapper] It should be possible to disable the wrapper on a field. */
+	public function test_show_wrapper_disable(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+		$field->show_wrapper( false );
+		$this->assertFalse( $field->has_wrapper() );
+	}
+
+	/** @testdox [Shared::Wrapper] The show_wrapper method should return the field instance for chaining. */
+	public function test_show_wrapper_returns_self(): void {
+		$class = $this->get_class_under_test();
+		$field = new $class( 'test' );
+		$this->assertSame( $field, $field->show_wrapper( true ) );
 	}
 
 
